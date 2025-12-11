@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View for OJT Batch -->
+    <record id="view_ojt_batch_list" model="ir.ui.view">
+        <field name="name">ojt.batch.list</field>
+        <field name="model">ojt.batch</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="state"/>
+                <field name="mode"/>
+                <field name="capacity"/>
+                <field name="participant_count"/>
+                <field name="progress_ratio"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View for OJT Batch -->
+    <record id="view_ojt_batch_form" model="ir.ui.view">
+        <field name="name">ojt.batch.form</field>
+        <field name="model">ojt.batch</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start_recruitment" string="Start Recruitment" type="object" class="btn-primary"/>
+                    <button name="action_start_batch" string="Start Batch" type="object" class="btn-primary"/>
+                    <button name="action_complete_batch" string="Complete Batch" type="object" class="btn-primary"/>
+                    <button name="action_cancel_batch" string="Cancel" type="object" class="btn-secondary"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,recruitment,ongoing,done,cancelled"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" required="1"/>
+                            <field name="code" required="1"/>
+                            <field name="job_id"/>
+                            <field name="department_id"/>
+                        </group>
+                        <group>
+                            <field name="start_date" required="1"/>
+                            <field name="end_date" required="1"/>
+                            <field name="mode"/>
+                            <field name="capacity"/>
+                        </group>
+                    </group>
+                    
+                    <group string="Certificate Rules">
+                        <field name="certificate_rule_attendance"/>
+                        <field name="certificate_rule_score"/>
+                    </group>
+                    
+                    <field name="description"/>
+                    
+                    <group string="Relations">
+                        <field name="mentor_ids" widget="many2many_tags"/>
+                        <field name="course_ids" widget="many2many_tags"/>
+                        <field name="survey_id"/>
+                    </group>
+                    
+                    <group string="Participants">
+                        <field name="participant_count" string="Total Participants" readonly="1"/>
+                        <field name="participant_ids">
+                            <list>
+                                <field name="name"/>
+                                <field name="partner_id"/>
+                                <field name="state"/>
+                                <field name="attendance_rate"/>
+                                <field name="score_final"/>
+                            </list>
+                        </field>
+                    </group>
+                    
+                    <group string="Events">
+                        <field name="event_link_ids">
+                            <list>
+                                <field name="event_id"/>
+                                <field name="title"/>
+                                <field name="date_begin"/>
+                                <field name="is_mandatory"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for OJT Batch -->
+    <record id="action_ojt_batch" model="ir.actions.act_window">
+        <field name="name">OJT Batches</field>
+        <field name="res_model">ojt.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+    </record>
+</odoo>

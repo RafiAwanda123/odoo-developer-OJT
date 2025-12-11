@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+
+    <!-- OJT Attendance Page - REVISI FULL -->
+    <template id="portal_my_ojt_attendance" name="OJT Attendance Page">
+      <t t-call="website.layout">
+        <div class="container mt-4">
+          <div class="row">
+            <div class="col-12">
+              
+              <!-- Header -->
+              <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                  <h1 class="fw-bold">Kehadiran OJT</h1>
+                  <p class="text-muted mb-0">
+                    Batch: <span t-esc="participant.batch_id.name"/> | 
+                    Total Event: <span t-esc="total_events"/> | 
+                    Hadir: <span t-esc="present_events"/>
+                  </p>
+                </div>
+                <div>
+                  <a href="/my/ojt" class="btn btn-secondary">
+                    <i class="fa fa-arrow-left me-1"></i>Kembali ke Dashboard
+                  </a>
+                </div>
+              </div>
+
+              <!-- Information Card -->
+              <div class="card mb-4 bg-light">
+                <div class="card-body py-3">
+                  <div class="row align-items-center">
+                    <div class="col-md-8">
+                      <h6 class="mb-1"><i class="fa fa-info-circle me-2 text-primary"></i>Informasi Kehadiran</h6>
+                      <p class="mb-0 small text-muted">
+                        Halaman ini menampilkan event yang <strong>sedang berlangsung atau akan segera dimulai (dalam 10 menit)</strong>. 
+                        Event yang masih lama akan ditampilkan di Dashboard.
+                      </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                      <div class="row text-center">
+                        <div class="col-4">
+                          <div class="border-end">
+                            <div class="fw-bold text-success" t-esc="present_events"/>
+                            <small class="text-muted">Hadir</small>
+                          </div>
+                        </div>
+                        <div class="col-4">
+                          <div class="border-end">
+                            <div class="fw-bold text-warning" t-esc="ongoing_events"/>
+                            <small class="text-muted">Sedang Berlangsung</small>
+                          </div>
+                        </div>
+                        <div class="col-4">
+                          <div class="fw-bold text-primary" t-esc="total_events"/>
+                          <small class="text-muted">Total</small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Events List -->
+              <div class="card">
+                <div class="card-header bg-primary text-white">
+                  <h5 class="mb-0">
+                    <i class="fa fa-calendar me-2"></i>Daftar Event Aktif
+                    <small class="float-end">(Mulai ≤ 10 menit dari sekarang)</small>
+                  </h5>
+                </div>
+                <div class="card-body p-0">
+                  <t t-if="not events_with_attendance">
+                    <div class="text-center py-5">
+                      <i class="fa fa-calendar-times-o fa-3x text-muted mb-3"></i>
+                      <h5 class="text-muted">Tidak ada event aktif</h5>
+                      <p class="text-muted">
+                        Saat ini tidak ada event yang sedang berlangsung atau akan segera dimulai.<br/>
+                        Event yang masih lama akan ditampilkan di Dashboard.
+                      </p>
+                      <a href="/my/ojt" class="btn btn-primary">
+                        <i class="fa fa-dashboard me-1"></i>Kembali ke Dashboard
+                      </a>
+                    </div>
+                  </t>
+                  <t t-else="">
+                    <div class="table-responsive">
+                      <table class="table table-hover mb-0">
+                        <thead class="table-dark">
+                          <tr>
+                            <th width="25%">Event</th>
+                            <th width="20%">Tanggal dan Waktu</th>
+                            <th width="15%">Status</th>
+                            <th width="15%">Instruktur</th>
+                            <th width="25%">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <t t-foreach="events_with_attendance" t-as="event_data">
+                            <tr>
+                              <!-- Nama Event -->
+                              <td>
+                                <strong class="text-primary" t-esc="event_data['event_link'].title or event_data['event_link'].event_id.name"/>
+                                <div class="mt-1">
+                                  <t t-if="event_data['event_link'].is_mandatory">
+                                    <span class="badge bg-danger">Wajib</span>
+                                  </t>
+                                  <t t-else="">
+                                    <span class="badge bg-secondary">Opsional</span>
+                                  </t>
+                                  <span class="badge bg-info ms-1" t-esc="'Bobot: ' + str(event_data['event_link'].weight)"/>
+                                </div>
+                                <t t-if="event_data['event_link'].online_meeting_url">
+                                  <div class="mt-1">
+                                    <small>
+                                      <i class="fa fa-video-camera me-1 text-success"></i>
+                                      <a t-att-href="event_data['event_link'].online_meeting_url" 
+                                         target="_blank" 
+                                         class="text-success">
+                                        Join Meeting
+                                      </a>
+                                    </small>
+                                  </div>
+                                </t>
+                              </td>
+                              
+                              <!-- Tanggal dan Waktu -->
+                              <td>
+                                <div class="small">
+                                  <div>
+                                    <i class="fa fa-play me-1 text-success"></i>
+                                    <strong>Mulai:</strong><br/>
+                                    <span t-esc="event_data['event_link'].date_begin"/>
+                                  </div>
+                                  <t t-if="event_data['event_link'].date_end">
+                                    <div class="mt-1">
+                                      <i class="fa fa-stop me-1 text-danger"></i>
+                                      <strong>Selesai:</strong><br/>
+                                      <span t-esc="event_data['event_link'].date_end"/>
+                                    </div>
+                                  </t>
+                                </div>
+                              </td>
+                              
+                              <!-- STATUS EVENT -->
+                              <td>
+                                <!-- Status Event -->
+                                <t t-if="event_data['event_status'] == 'ongoing'">
+                                  <span class="badge bg-success mb-1">
+                                    <i class="fa fa-play me-1"></i>Sedang Berlangsung
+                                  </span>
+                                </t>
+                                <t t-elif="event_data['event_status'] == 'completed'">
+                                  <span class="badge bg-secondary mb-1">
+                                    <i class="fa fa-check me-1"></i>Selesai
+                                  </span>
+                                </t>
+                                <t t-else="">
+                                  <span class="badge bg-warning mb-1">
+                                    <i class="fa fa-clock-o me-1"></i>Akan Segera Dimulai
+                                  </span>
+                                </t>
+                                
+                                <!-- Status Kehadiran -->
+                                <div>
+                                  <t t-if="event_data['has_checked_in'] and event_data['has_checked_out']">
+                                    <span class="badge bg-success">
+                                      <i class="fa fa-check-circle me-1"></i>Hadir
+                                    </span>
+                                    <t t-if="event_data['duration_minutes'] > 0">
+                                      <br/>
+                                      <small class="text-muted">
+                                        Durasi: <span t-esc="'%.1f' % event_data['duration_minutes']"/> menit
+                                      </small>
+                                    </t>
+                                  </t>
+                                  <t t-elif="event_data['has_checked_in']">
+                                    <span class="badge bg-info">
+                                      <i class="fa fa-hourglass-half me-1"></i>Sedang Mengikuti
+                                    </span>
+                                    <br/>
+                                    <small class="text-muted">
+                                      Check in: <span t-esc="event_data['attendance'].check_in"/>
+                                    </small>
+                                  </t>
+                                  <t t-else="">
+                                    <span class="badge bg-light text-dark">
+                                      <i class="fa fa-clock me-1"></i>Belum Hadir
+                                    </span>
+                                  </t>
+                                </div>
+                              </td>
+                              
+                              <!-- Instruktur -->
+                              <td>
+                                <t t-if="event_data['event_link'].instructor_id">
+                                  <span t-esc="event_data['event_link'].instructor_id.name"/>
+                                </t>
+                                <t t-else="">
+                                  <span class="text-muted">-</span>
+                                </t>
+                              </td>
+
+                              <!-- Actions -->
+                              <td>
+                                <div class="d-flex flex-column gap-2">
+                                  <!-- QR Code Attendance -->
+                                  <t t-if="event_data['event_link'].qr_token and not event_data['has_checked_out']">
+                                    <a t-att-href="'/ojt/attend/qr/' + event_data['event_link'].qr_token" 
+                                       class="btn btn-outline-primary btn-sm w-100 text-start"
+                                       title="Scan QR Code untuk absensi cepat">
+                                      <i class="fa fa-qrcode me-1"></i>QR Absen
+                                    </a>
+                                  </t>
+                                  
+                                  <!-- Check In Button - hanya tampil jika belum check in -->
+                                  <t t-if="not event_data['has_checked_in'] and event_data['event_status'] != 'completed'">
+                                    <a t-att-href="'/my/ojt/attendance/checkin/' + str(event_data['event_link'].id)" 
+                                       class="btn btn-success btn-sm w-100 text-start"
+                                       title="Check In ke event">
+                                      <i class="fa fa-sign-in me-1"></i>Check In
+                                    </a>
+                                  </t>
+                                  
+                                  <!-- Check Out Button - hanya tampil jika sudah check in tapi belum check out -->
+                                  <t t-if="event_data['has_checked_in'] and not event_data['has_checked_out'] and event_data['event_status'] != 'completed'">
+                                    <a t-att-href="'/my/ojt/attendance/checkout/' + str(event_data['event_link'].id)" 
+                                       class="btn btn-warning btn-sm w-100 text-start"
+                                       title="Check Out dari event">
+                                      <i class="fa fa-sign-out me-1"></i>Check Out
+                                    </a>
+                                  </t>
+                                  
+                                  <!-- Status jika sudah complete -->
+                                  <t t-if="event_data['has_checked_in'] and event_data['has_checked_out']">
+                                    <div class="text-center">
+                                      <span class="badge bg-success p-2">
+                                        <i class="fa fa-check me-1"></i>Kehadiran Tercatat
+                                      </span>
+                                    </div>
+                                  </t>
+                                  
+                                  <!-- Status jika event sudah selesai tapi belum check in -->
+                                  <t t-if="event_data['event_status'] == 'completed' and not event_data['has_checked_in']">
+                                    <div class="text-center">
+                                      <span class="badge bg-danger p-2">
+                                        <i class="fa fa-times me-1"></i>Tidak Hadir
+                                      </span>
+                                    </div>
+                                  </t>
+                                </div>
+                              </td>
+                            </tr>
+                          </t>
+                        </tbody>
+                      </table>
+                    </div>
+                  </t>
+                </div>
+              </div>
+
+              <!-- How to Use Card -->
+              <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                  <h5 class="mb-0">
+                    <i class="fa fa-question-circle me-2"></i>Cara Menggunakan Sistem Kehadiran
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <h6><i class="fa fa-qrcode me-2 text-primary"></i>QR Absen</h6>
+                      <ul class="small text-muted">
+                        <li>Gunakan untuk absensi cepat di lokasi event</li>
+                        <li>Scan QR code yang disediakan panitia</li>
+                        <li>Otomatis mencatat check-in dan check-out</li>
+                      </ul>
+                    </div>
+                    <div class="col-md-6">
+                      <h6><i class="fa fa-sign-in me-2 text-success"></i>Check In/Out Manual</h6>
+                      <ul class="small text-muted">
+                        <li><strong>Check In</strong> - Tandai mulai mengikuti event</li>
+                        <li><strong>Check Out</strong> - Tandai selesai mengikuti event</li>
+                        <li>Pastikan melakukan keduanya untuk kehadiran lengkap</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="alert alert-warning mt-3 mb-0">
+                    <small>
+                      <i class="fa fa-exclamation-triangle me-1"></i>
+                      <strong>Penting:</strong> Kehadiran mempengaruhi nilai akhir dan kelayakan sertifikat. 
+                      Pastikan mengikuti event wajib dan melakukan absensi dengan benar.
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </t>
+    </template>
+
+  </data>
+</odoo>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">  <!-- noupdate="0" agar bisa diupdate -->
+
+        <record id="test_partner_connie" model="res.partner">
+            <field name="name">Connie Test</field>
+            <field name="email">connie@connie.id</field>
+            <field name="phone">+6281234567890</field>
+            <field name="company_type">person</field>
+        </record>
+
+        <!-- Test User: Connie -->
+        <record id="test_user_connie" model="res.users">
+            <field name="name">Connie Test</field>
+            <field name="login">connie@connie.id</field>
+            <field name="password">admin123</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_portal')])]"/>
+            <field name="partner_id" ref="test_partner_connie"/>
+        </record>
+
+        <!-- Test OJT Batch -->
+        <record id="test_batch_1" model="ojt.batch">
+            <field name="name">OJT Test Batch 2025</field>
+            <field name="code">TEST2025</field>
+            <field name="start_date">2025-01-01</field>
+            <field name="end_date">2025-12-31</field>
+            <field name="mode">online</field>
+            <field name="capacity">50</field>
+            <field name="state">recruitment</field>
+            <field name="certificate_rule_attendance">80.0</field>
+            <field name="certificate_rule_score">70.0</field>
+        </record>
+
+        <!-- Test OJT Participant -->
+        <record id="test_participant_connie" model="ojt.participant">
+            <field name="name">Connie Test - OJT Test Batch 2025</field>
+            <field name="partner_id" ref="test_partner_connie"/>
+            <field name="batch_id" ref="test_batch_1"/>
+            <field name="email">connie@connie.id</field>
+            <field name="phone">+6281234567890</field>
+            <field name="state">active</field>
+            <field name="attendance_rate">85.5</field>
+            <field name="score_final">88.0</field>
+        </record>
+
+    </data>
+</odoo>

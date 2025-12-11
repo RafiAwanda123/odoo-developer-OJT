@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ================================================== -->
+        <!-- 1. EMAIL TEMPLATE: OJT PARTICIPANT APPROVED -->
+        <!-- ================================================== -->
+        <record id="email_template_ojt_approved" model="mail.template">
+            <field name="name">OJT Participant Approved</field>
+            <field name="model_id" ref="model_ojt_participant"/>
+            <field name="subject">[OJT] Selamat, Anda Diterima di Program ${object.batch_id.name}</field>
+            <field name="email_from">${(object.company_id.email or 'ojt@solvera.id')|safe}</field>
+            <field name="email_to">${object.email|safe}</field>
+            <field name="body_html"><![CDATA[
+                <div style="font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; color: #333;">
+                    <h2 style="color: #28a745;">Selamat, ${object.name.split('-')[0].strip()}!</h2>
+                    <p>
+                        Anda telah <strong>DITERIMA</strong> dalam program OJT berikut:
+                    </p>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                        <ul style="list-style: none; padding: 0;">
+                            <li><strong>Batch:</strong> ${object.batch_id.name}</li>
+                            <li><strong>Mode:</strong> ${object.batch_id.mode}</li>
+                            <li><strong>Periode:</strong> ${object.batch_id.start_date} - ${object.batch_id.end_date}</li>
+                            <li><strong>Divisi:</strong> ${object.batch_id.department_id.name or 'Tidak ditentukan'}</li>
+                        </ul>
+                    </div>
+
+                    <h3>Akun Portal OJT Anda</h3>
+                    <div style="background: #e7f3ff; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                        <p><strong>Username/Email:</strong> ${object.email}</p>
+                        <p><strong>Password:</strong> ${ctx.get('password', 'Silakan gunakan password yang sudah ada')}</p>
+                    </div>
+
+                    <p>
+                        Silakan login ke portal peserta OJT melalui tautan berikut:
+                    </p>
+                    <p>
+                        <a href="${object.company_id.website or 'http://localhost:8069'}/ojt/login"
+                           style="display: inline-block; background-color: #4CAF50; color: white; 
+                           padding: 12px 24px; border-radius: 5px; text-decoration: none; font-weight: bold;">
+                           Login ke Portal OJT
+                        </a>
+                    </p>
+
+                    <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 5px;">
+                        <p style="margin: 0; color: #856404;">
+                            <strong>Catatan Penting:</strong> 
+                            <ul>
+                                <li>Simpan email ini untuk referensi akun Anda</li>
+                                <li>Gunakan fitur "Lupa Password" jika lupa</li>
+                                <li>Segera login dan lengkapi profil Anda</li>
+                            </ul>
+                        </p>
+                    </div>
+
+                    <p style="margin-top: 20px;">
+                        Kami berharap Anda dapat mengikuti program dengan baik dan mencapai hasil yang optimal.<br/>
+                        <strong>Tim OJT ${object.company_id.name or 'Solvera Indonesia'}</strong>
+                    </p>
+                </div>
+            ]]></field>
+        </record>
+
+        <!-- ================================================== -->
+        <!-- 2. EMAIL TEMPLATE: CERTIFICATE ISSUED  -->
+        <!-- ================================================== -->
+        <record id="email_template_certificate_issued" model="mail.template">
+            <field name="name">OJT Certificate Issued</field>
+            <field name="model_id" ref="solvera_ojt.model_ojt_certificate"/>
+            <field name="subject">[OJT] Sertifikat Program ${object.batch_id.name} Telah Diterbitkan</field>
+            <field name="email_from">${(object.batch_id.company_id.email or 'ojt@solvera.id')|safe}</field>
+            <field name="email_to">${object.participant_id.email}</field>
+            <field name="body_html"><![CDATA[
+                <div style="font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; color: #333;">
+                    <h2 style="color: #28a745;">Selamat, ${object.participant_id.name.split('-')[0].strip() if '-' in object.participant_id.name else object.participant_id.name}!</h2>
+                    <p>
+                        Anda telah <strong>BERHASIL MENYELESAIKAN</strong> program OJT dan sertifikat resmi telah diterbitkan.
+                    </p>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                        <ul style="list-style: none; padding: 0;">
+                            <li><strong>Program:</strong> ${object.batch_id.name}</li>
+                            <li><strong>Nomor Sertifikat:</strong> ${object.serial}</li>
+                            <li><strong>Tanggal Terbit:</strong> ${object.issued_on}</li>
+                            <li><strong>Nilai Akhir:</strong> ${object.final_score}</li>
+                            <li><strong>Grade:</strong> ${object.grade}</li>
+                            <li><strong>Kehadiran:</strong> ${object.attendance_rate}%</li>
+                        </ul>
+                    </div>
+
+                    <h3>Download Sertifikat</h3>
+                    <p>
+                        Silakan download sertifikat Anda melalui tautan berikut:
+                    </p>
+                    <p>
+                        <a href="${object.batch_id.company_id.website or 'http://localhost:8069'}/ojt/certificate/download/${object.id}"
+                           style="display: inline-block; background-color: #4CAF50; color: white; 
+                           padding: 12px 24px; border-radius: 5px; text-decoration: none; font-weight: bold;">
+                           Download Sertifikat
+                        </a>
+                    </p>
+
+                    <div style="margin-top: 20px; padding: 15px; background: #e7f3ff; border-radius: 5px;">
+                        <p style="margin: 0; color: #004085;">
+                            <strong>Verifikasi Sertifikat:</strong><br/>
+                            <a href="${object.batch_id.company_id.website or 'http://localhost:8069'}/ojt/certificate/verify/${object.serial}">
+                                ${object.batch_id.company_id.website or 'http://localhost:8069'}/ojt/certificate/verify/${object.serial}
+                            </a>
+                        </p>
+                    </div>
+
+                    <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 5px;">
+                        <p style="margin: 0; color: #856404;">
+                            <strong>Catatan Penting:</strong> 
+                            <ul>
+                                <li>Simpan sertifikat ini dengan baik</li>
+                                <li>Sertifikat dapat diverifikasi melalui link di atas</li>
+                                <li>Link verifikasi dapat dibagikan untuk keperluan validasi</li>
+                            </ul>
+                        </p>
+                    </div>
+
+                    <p style="margin-top: 20px;">
+                        Terima kasih atas dedikasi dan kerja keras Anda selama program OJT.<br/>
+                        <strong>Tim OJT ${object.batch_id.company_id.name or 'Solvera Indonesia'}</strong>
+                    </p>
+                </div>
+            ]]></field>
+        </record>
+
+        <!-- ================================================== -->
+        <!-- 3. EMAIL TEMPLATE: EVENT DIMULAI -->
+        <!-- ================================================== -->
+        <record id="email_template_event_started" model="mail.template">
+            <field name="name">Event OJT Dimulai</field>
+            <field name="model_id" ref="solvera_ojt.model_ojt_event_link"/>
+            <field name="subject">[OJT] Event "${object.title}" Sedang Berlangsung</field>
+            <field name="email_from">${(object.batch_id.company_id.email or 'ojt@solvera.id')|safe}</field>
+            <field name="email_to">${object.batch_id.participant_ids.filtered(lambda p: p.state == 'active' and p.email).mapped('email')|join(',')}</field>
+            <field name="body_html"><![CDATA[
+                <div style="font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; color: #333;">
+                    <h2 style="color: #e74c3c;">Event OJT Sedang Berlangsung</h2>
+                    <p>Halo Peserta OJT,</p>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                        <ul style="list-style: none; padding: 0;">
+                            <li><strong>Event:</strong> ${object.title}</li>
+                            <li><strong>Waktu:</strong> ${object.date_begin} - ${object.date_end}</li>
+                            <li><strong>Instruktur:</strong> ${object.instructor_id.name or 'TBA'}</li>
+                            % if object.online_meeting_url:
+                            <li><strong>Link Meeting:</strong> <a href="${object.online_meeting_url}">${object.online_meeting_url}</a></li>
+                            % endif
+                            % if object.notes:
+                            <li><strong>Catatan:</strong> ${object.notes}</li>
+                            % endif
+                        </ul>
+                    </div>
+
+                    <p style="color: #e74c3c; font-weight: bold;">
+                        Event sedang berlangsung! Silakan segera bergabung.
+                    </p>
+
+                    <p>
+                        <a href="${object.batch_id.company_id.website or 'http://localhost:8069'}/my/ojt"
+                        style="display: inline-block; background-color: #e74c3c; color: white; 
+                        padding: 12px 24px; border-radius: 5px; text-decoration: none; font-weight: bold;">
+                        Buka Dashboard OJT
+                        </a>
+                    </p>
+
+                    <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 5px;">
+                        <p style="margin: 0; color: #856404;">
+                            <strong>Catatan Penting:</strong> 
+                            <ul>
+                                <li>Kehadiran akan mempengaruhi nilai akhir Anda</li>
+                                <li>Pastikan Anda telah check-in untuk mencatat kehadiran</li>
+                                <li>Jika ada kendala, segera hubungi admin</li>
+                            </ul>
+                        </p>
+                    </div>
+
+                    <p style="margin-top: 20px;">
+                        Email ini dikirim otomatis dari Sistem OJT<br/>
+                        <strong>Batch: ${object.batch_id.name}</strong>
+                    </p>
+                </div>
+            ]]></field>
+        </record>
+
+        <!-- ================================================== -->
+        <!-- 4. EMAIL TEMPLATE: EVENT MENDAHULU  -->
+        <!-- ================================================== -->
+        <record id="email_template_event_upcoming" model="mail.template">
+            <field name="name">Event OJT Mendatang</field>
+            <field name="model_id" ref="solvera_ojt.model_ojt_event_link"/>
+            <field name="subject">[OJT] Pengingat: Event "${object.title}" Akan Dimulai</field>
+            <field name="email_from">${(object.batch_id.company_id.email or 'ojt@solvera.id')|safe}</field>
+            <field name="email_to">${object.batch_id.participant_ids.filtered(lambda p: p.state == 'active' and p.email).mapped('email')|join(',')}</field>
+            <field name="body_html"><![CDATA[
+                <div style="font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; color: #333;">
+                    <h2 style="color: #e67e22;">Event OJT Mendatang</h2>
+                    <p>Halo Peserta OJT,</p>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                        <ul style="list-style: none; padding: 0;">
+                            <li><strong>Event:</strong> ${object.title}</li>
+                            <li><strong>Jadwal:</strong> ${object.date_begin}</li>
+                            <li><strong>Durasi:</strong> ${object.date_begin} - ${object.date_end}</li>
+                            <li><strong>Instruktur:</strong> ${object.instructor_id.name or 'TBA'}</li>
+                            % if object.online_meeting_url:
+                            <li><strong>Link Meeting:</strong> <a href="${object.online_meeting_url}">${object.online_meeting_url}</a></li>
+                            % endif
+                            <li><strong>Status:</strong> ${'WAJIB' if object.is_mandatory else 'Opsional'}</li>
+                        </ul>
+                    </div>
+
+                    <p>
+                        <a href="${object.batch_id.company_id.website or 'http://localhost:8069'}/my/ojt"
+                           style="display: inline-block; background-color: #e67e22; color: white; 
+                           padding: 12px 24px; border-radius: 5px; text-decoration: none; font-weight: bold;">
+                           Buka Dashboard OJT
+                        </a>
+                    </p>
+
+                    <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 5px;">
+                        <p style="margin: 0; color: #856404;">
+                            <strong>Catatan Penting:</strong> 
+                            <ul>
+                                <li>Jangan lupa untuk hadir tepat waktu</li>
+                                <li>Kehadiran akan mempengaruhi nilai akhir Anda</li>
+                                <li>Pastikan koneksi internet stabil untuk event online</li>
+                            </ul>
+                        </p>
+                    </div>
+
+                    <p style="margin-top: 20px;">
+                        Email ini dikirim otomatis dari Sistem OJT<br/>
+                        <strong>Batch: ${object.batch_id.name}</strong>
+                    </p>
+                </div>
+            ]]></field>
+        </record>
+
+        <!-- ================================================== -->
+        <!-- 5. EMAIL TEMPLATE: EVENT SELESAI -->
+        <!-- ================================================== -->
+        <record id="email_template_event_completed" model="mail.template">
+            <field name="name">Event OJT Selesai</field>
+            <field name="model_id" ref="solvera_ojt.model_ojt_event_link"/>
+            <field name="subject">[OJT] Terima Kasih Telah Mengikuti "${object.title}"</field>
+            <field name="email_from">${(object.batch_id.company_id.email or 'ojt@solvera.id')|safe}</field>
+            <field name="email_to">${object.batch_id.participant_ids.filtered(lambda p: p.state == 'active' and p.email).mapped('email')|join(',')}</field>
+            <field name="body_html"><![CDATA[
+                <div style="font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; color: #333;">
+                    <h2 style="color: #27ae60;">Terima Kasih atas Partisipasinya</h2>
+                    <p>Halo Peserta OJT,</p>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                        <ul style="list-style: none; padding: 0;">
+                            <li><strong>Event:</strong> ${object.title}</li>
+                            <li><strong>Event telah berakhir pada:</strong> ${object.date_end}</li>
+                            <li><strong>Status Kehadiran:</strong> Telah tercatat</li>
+                        </ul>
+                    </div>
+
+                    <p>Terima kasih telah berpartisipasi dalam event ini. Materi dan rekaman akan segera diupload ke sistem.</p>
+
+                    <p>
+                        <a href="${object.batch_id.company_id.website or 'http://localhost:8069'}/my/ojt"
+                           style="display: inline-block; background-color: #27ae60; color: white; 
+                           padding: 12px 24px; border-radius: 5px; text-decoration: none; font-weight: bold;">
+                           Buka Dashboard OJT
+                        </a>
+                    </p>
+
+                    <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 5px;">
+                        <p style="margin: 0; color: #856404;">
+                            <strong>Catatan Penting:</strong> 
+                            <ul>
+                                <li>Kehadiran Anda telah tercatat dalam sistem</li>
+                                <li>Materi akan tersedia di dashboard OJT</li>
+                                <li>Jika ada kendala, hubungi admin</li>
+                            </ul>
+                        </p>
+                    </div>
+
+                    <p style="margin-top: 20px;">
+                        Email ini dikirim otomatis dari Sistem OJT<br/>
+                        <strong>Batch: ${object.batch_id.name}</strong>
+                    </p>
+                </div>
+            ]]></field>
+        </record>
+
+        <!-- ================================================== -->
+        <!-- 6. EMAIL TEMPLATE: TUGAS DIKUMPULKAN  -->
+        <!-- ================================================== -->
+        <record id="email_template_assignment_submitted" model="mail.template">
+            <field name="name">Tugas OJT Dikumpulkan</field>
+            <field name="model_id" ref="solvera_ojt.model_ojt_assignment_submit"/>
+            <field name="subject">[OJT] Tugas "${object.assignment_id.name}" Telah Dikumpulkan</field>
+            <field name="email_from">${(object.batch_id.company_id.email or 'ojt@solvera.id')|safe}</field>
+            <field name="email_to">${object.participant_id.email}</field>
+            <field name="body_html"><![CDATA[
+                <div style="font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; color: #333;">
+                    <h2 style="color: #3498db;">Tugas Telah Dikumpulkan</h2>
+                    <p>Halo ${object.participant_id.name.split('-')[0].strip() if '-' in object.participant_id.name else object.participant_id.name},</p>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                        <ul style="list-style: none; padding: 0;">
+                            <li><strong>Tugas:</strong> ${object.assignment_id.name}</li>
+                            <li><strong>Dikumpulkan:</strong> ${object.submitted_on}</li>
+                            <li><strong>Tipe:</strong> ${object.assignment_id.type}</li>
+                            % if object.url_link:
+                            <li><strong>Link Submission:</strong> <a href="${object.url_link}">${object.url_link}</a></li>
+                            % endif
+                            % if object.participant_notes:
+                            <li><strong>Catatan Anda:</strong> ${object.participant_notes}</li>
+                            % endif
+                        </ul>
+                    </div>
+
+                    <p>Terima kasih telah mengumpulkan tugas. Admin akan segera menilai submission Anda.</p>
+
+                    <p>
+                        <a href="${object.batch_id.company_id.website or 'http://localhost:8069'}/my/ojt/assignments"
+                           style="display: inline-block; background-color: #3498db; color: white; 
+                           padding: 12px 24px; border-radius: 5px; text-decoration: none; font-weight: bold;">
+                           Lihat Tugas Lainnya
+                        </a>
+                    </p>
+
+                    <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 5px;">
+                        <p style="margin: 0; color: #856404;">
+                            <strong>Catatan Penting:</strong> 
+                            <ul>
+                                <li>Tunggu notifikasi email untuk hasil penilaian</li>
+                                <li>Anda dapat melihat status tugas di dashboard OJT</li>
+                                <li>Jika ada revisi, admin akan memberikan feedback</li>
+                            </ul>
+                        </p>
+                    </div>
+
+                    <p style="margin-top: 20px;">
+                        Email ini dikirim secara otomatis dari Sistem OJT<br/>
+                        <strong>Batch: ${object.batch_id.name}</strong>
+                    </p>
+                </div>
+            ]]></field>
+        </record>
+
+        <!-- ================================================== -->
+        <!-- 7. EMAIL TEMPLATE: TUGAS DINILAI  -->
+        <!-- ================================================== -->
+        <record id="email_template_assignment_scored" model="mail.template">
+        <field name="name">Tugas OJT Dinilai</field>
+        <field name="model_id" ref="solvera_ojt.model_ojt_assignment_submit"/>
+        <field name="subject">[OJT] Nilai untuk Tugas "${object.assignment_id.name}"</field>
+        <field name="email_from">${(object.batch_id.company_id.email or 'ojt@solvera.id')|safe}</field>
+        <field name="email_to">${object.participant_id.email}</field>
+        
+        <field name="body_html"><![CDATA[
+            <div style="font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; color: #333;">
+                <h2 style="color: #27ae60;">Tugas Telah Dinilai</h2>
+                
+                <p>
+                    Halo 
+                    <t t-if="'-' in object.participant_id.name">
+                        <t t-esc="object.participant_id.name.split('-')[0].strip()"/>
+                    </t>
+                    <t t-else="">
+                        <t t-esc="object.participant_id.name"/>
+                    </t>,
+                </p>
+                
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                    <ul style="list-style: none; padding: 0;">
+                        <li><strong>Tugas:</strong> <span t-esc="object.assignment_id.name"/></li>
+                        <li><strong>Nilai:</strong> <span t-esc="object.score"/> / <span t-esc="object.assignment_id.max_score"/></li>
+                        <li><strong>Reviewer:</strong> <span t-esc="object.reviewer_id.name or 'Admin'"/></li>
+                        
+                        <t t-if="object.late">
+                            <li><strong>Status:</strong> <span style="color: #e74c3c;">Submission Terlambat</span></li>
+                        </t>
+                    </ul>
+                </div>
+
+                <t t-if="object.feedback">
+                    <div style="background: #e7f3ff; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                        <p style="margin: 0; color: #004085;">
+                            <strong>Feedback:</strong><br/>
+                            <span t-out="object.feedback"/>
+                        </p>
+                    </div>
+                </t>
+
+                <p>Terus semangat dan tingkatkan performa Anda di tugas-tugas berikutnya!</p>
+                
+                <p>
+                    <a t-att-href="object.batch_id.company_id.website or 'http://localhost:8069' + '/my/ojt/assignments'"
+                    style="display: inline-block; background-color: #27ae60; color: white; 
+                    padding: 12px 24px; border-radius: 5px; text-decoration: none; font-weight: bold;">
+                    Lihat Tugas Lainnya
+                    </a>
+                </p>
+                
+                </div>
+        ]]></field>
+    </record>
+
+        <!-- ================================================== -->
+        <!-- 8. EMAIL TEMPLATE: REGISTRASI PENDING -->
+        <!-- ================================================== -->
+        <record id="email_template_ojt_registration_pending" model="mail.template">
+            <field name="name">OJT Registration Pending</field>
+            <field name="model_id" ref="solvera_ojt.model_ojt_participant"/>
+            <field name="subject">[OJT] Konfirmasi Pendaftaran - ${object.batch_id.name}</field>
+            <field name="email_from">${(object.company_id.email or 'ojt@solvera.id')|safe}</field>
+            <field name="email_to">${object.email}</field>
+            <field name="body_html"><![CDATA[
+                <div style="font-family: Arial, sans-serif; line-height: 1.6; padding: 20px; color: #333;">
+                    <h2 style="color: #3498db;">Pendaftaran OJT Diterima</h2>
+                    <p>Halo ${object.name.split('-')[0].strip()},</p>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                        <ul style="list-style: none; padding: 0;">
+                            <li><strong>Batch:</strong> ${object.batch_id.name}</li>
+                            <li><strong>Status:</strong> Menunggu Approval</li>
+                            <li><strong>Email:</strong> ${object.email}</li>
+                            <li><strong>Telepon:</strong> ${object.phone or 'Tidak diisi'}</li>
+                        </ul>
+                    </div>
+
+                    <p>Pendaftaran Anda telah berhasil diterima. Silakan tunggu konfirmasi approval dari admin.</p>
+
+                    <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 5px;">
+                        <p style="margin: 0; color: #856404;">
+                            <strong>Info:</strong> Anda akan menerima email berikutnya setelah admin menyetujui pendaftaran.
+                        </p>
+                    </div>
+
+                    <p style="margin-top: 20px;">
+                        Terima kasih,<br/>
+                        <strong>Tim OJT ${object.company_id.name or 'Solvera Indonesia'}</strong>
+                    </p>
+                </div>
+            ]]></field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View for OJT Participant -->
+    <record id="view_ojt_participant_list" model="ir.ui.view">
+        <field name="name">ojt.participant.list</field>
+        <field name="model">ojt.participant</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="email"/>
+                <field name="phone"/>
+                <field name="batch_id"/>
+                <field name="state"/>
+                <field name="attendance_rate"/>
+                <field name="score_final"/>
+                <field name="mentor_score"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View for OJT Participant -->
+    <record id="view_ojt_participant_form" model="ir.ui.view">
+        <field name="name">ojt.participant.form</field>
+        <field name="model">ojt.participant</field>
+        <field name="arch" type="xml">
+            <form string="OJT Participant">
+                <header>
+                    <!-- Tombol dengan kondisi menggunakan pendekatan Odoo 18 -->
+                    <button name="action_approve_participant" 
+                            string="Approve" 
+                            type="object" 
+                            class="btn-primary"
+                            invisible="state != 'pending'"/>
+                    
+                    <button name="action_reject_participant" 
+                            string="Reject" 
+                            type="object" 
+                            class="btn-danger"
+                            invisible="state != 'pending'"/>
+                    
+                    <!-- Tombol Mark Completed hanya muncul di state active -->
+                    <button name="action_mark_completed" 
+                            string="Mark Completed" 
+                            type="object" 
+                            class="btn-primary"
+                            invisible="state != 'active'"/>
+                    
+                    <!-- Tombol Reactivate hanya muncul di state completed -->
+                    <button name="action_reactivate_participant" 
+                            string="Reactivate Participant" 
+                            type="object" 
+                            class="btn-secondary"
+                            invisible="state != 'completed'"/>
+                    
+                    <field name="state" widget="statusbar" statusbar_visible="pending,active,rejected,completed,failed,left"/>
+                </header>
+
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="cv_link"/>
+                            <field name="portfolio_url"/>
+                        </group>
+                        <group>
+                            <field name="batch_id" required="1"/>
+                            <field name="partner_id"/>
+                            <field name="applicant_id"/>
+                            <field name="user_id"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Performance">
+                            <group>
+                                <field name="attendance_rate" readonly="1" string="Attendance Rate (%)"/>
+                                <field name="score_avg" readonly="1" string="Average Score"/>
+                                <field name="score_final" readonly="1" string="Final Score"/>
+                                <field name="mentor_score" string="Mentor Score"/>
+                                
+                                <!-- Info Certificate Requirements -->
+                                <div class="alert alert-info" role="alert">
+                                    <strong>Syarat Sertifikat:</strong><br/>
+                                    <div style="margin-top: 8px;">
+                                        <span>Kehadiran Minimal: </span>
+                                        <field name="certificate_rule_attendance" readonly="1"/>%
+                                    </div>
+                                    <div style="margin-top: 8px;">
+                                        <span>Nilai Minimal: </span>
+                                        <field name="certificate_rule_score" readonly="1"/>
+                                    </div>
+                                </div>
+                            </group>
+                        </page>
+                        <page string="Assignments">
+                            <field name="assignment_submit_ids" 
+                                   context="{'default_participant_id': id}" 
+                                   mode="list"/>
+                        </page>
+                        <page string="Attendance">
+                            <field name="attendance_ids" mode="list"/>
+                        </page>
+                        <page string="Certificates">
+                            <field name="certificate_id" mode="list"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for OJT Participant -->
+    <record id="action_ojt_participant" model="ir.actions.act_window">
+        <field name="name">OJT Participants</field>
+        <field name="res_model">ojt.participant</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_ojt_participant_list"/>
+    </record>
+
+    <!-- Menu for OJT Participant
+    <menuitem id="menu_ojt_participant" 
+              name="Participants" 
+              parent="solvera_ojt.menu_ojt_main"
+              action="action_ojt_participant"
+              sequence="10"/> -->
+</odoo>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View for OJT Event Link -->
+    <record id="view_ojt_event_link_list" model="ir.ui.view">
+        <field name="name">ojt.event.link.list</field>
+        <field name="model">ojt.event.link</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="batch_id"/>
+                <field name="event_id"/>
+                <field name="title"/>
+                <field name="date_begin"/>
+                <field name="is_mandatory"/>
+                <field name="weight"/>
+                <field name="qr_token"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View for OJT Event Link - SEMENTARA TANPA BUTTON -->
+    <record id="view_ojt_event_link_form" model="ir.ui.view">
+        <field name="name">ojt.event.link.form</field>
+        <field name="model">ojt.event.link</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="batch_id" required="1"/>
+                            <field name="event_id" required="1"/>
+                            <field name="title" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="date_begin" readonly="1"/>
+                            <field name="date_end" readonly="1"/>
+                            <field name="is_mandatory"/>
+                            <field name="weight"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="instructor_id"/>
+                        <field name="online_meeting_url"/>
+                    </group>
+                    <group>
+                        <field name="notes"/>
+                    </group>
+
+                    <!-- QR Code Section untuk Attendance -->
+                    <group string="QR Code Attendance">
+                        <group>
+                            <field name="qr_token" readonly="1" string="QR Token"/>
+                            <button name="action_generate_qr" 
+                                    string="Generate New QR Code" 
+                                    type="object" 
+                                    class="btn-warning"/>
+                        </group>
+                        <group>
+                            <field name="qr_code" widget="image" string="QR Code"/>
+                            <div style="margin-top: 10px;">
+                                <strong>Petunjuk Penggunaan:</strong>
+                                <ul>
+                                    <li>Scan QR code ini untuk absensi event</li>
+                                    <li>Peserta dapat scan via smartphone camera</li>
+                                    <li>QR code akan redirect ke halaman absensi otomatis</li>
+                                </ul>
+                            </div>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for OJT Event Link -->
+    <record id="action_ojt_event_link" model="ir.actions.act_window">
+        <field name="name">OJT Event Links</field>
+        <field name="res_model">ojt.event.link</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_ojt_event_link_list"/>
+    </record>
+</odoo>

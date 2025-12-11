@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Actions untuk semua model -->
+    <record id="action_ojt_batch" model="ir.actions.act_window">
+        <field name="name">OJT Batches</field>
+        <field name="res_model">ojt.batch</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_ojt_participant" model="ir.actions.act_window">
+        <field name="name">OJT Participants</field>
+        <field name="res_model">ojt.participant</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_ojt_event_link" model="ir.actions.act_window">
+        <field name="name">OJT Events</field>
+        <field name="res_model">ojt.event.link</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_ojt_assignment" model="ir.actions.act_window">
+        <field name="name">OJT Assignments</field>
+        <field name="res_model">ojt.assignment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    
+    <record id="action_ojt_assignment_submit" model="ir.actions.act_window">
+        <field name="name">Assignment Submissions</field>
+        <field name="res_model">ojt.assignment.submit</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_submitted':1}</field>
+    </record>
+
+    <record id="action_ojt_attendance" model="ir.actions.act_window">
+        <field name="name">OJT Attendance</field>
+        <field name="res_model">ojt.attendance</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_ojt_certificate" model="ir.actions.act_window">
+        <field name="name">OJT Certificates</field>
+        <field name="res_model">ojt.certificate</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_ojt_mentor_evaluation" model="ir.actions.act_window">
+        <field name="name">OJT Mentor Evaluations</field>
+        <field name="res_model">ojt.mentor.evaluation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    
+    <menuitem id="menu_ojt_management" name="OJT Management" sequence="10"/>
+    
+    <!-- Sub-menu items -->
+    <menuitem id="menu_ojt_batch" name="Batches" parent="menu_ojt_management" action="action_ojt_batch" sequence="10"/>
+    <menuitem id="menu_ojt_participant" name="Participants" parent="menu_ojt_management" action="action_ojt_participant" sequence="20"/>
+    <menuitem id="menu_ojt_event_link" name="Events" parent="menu_ojt_management" action="action_ojt_event_link" sequence="30"/>
+    <menuitem id="menu_ojt_assignment" name="Assignments" parent="menu_ojt_management" action="action_ojt_assignment" sequence="40"/>
+    <menuitem id="menu_ojt_assignment_submit" name="Submissions" parent="menu_ojt_management" action="action_ojt_assignment_submit" sequence="45"/>
+    <menuitem id="menu_ojt_attendance" name="Attendance" parent="menu_ojt_management" action="action_ojt_attendance" sequence="50"/>
+    <menuitem id="menu_ojt_certificate" name="Certificates" parent="menu_ojt_management" action="action_ojt_certificate" sequence="60"/>
+    <menuitem id="menu_ojt_mentor_evaluation" name="Mentor Evaluations" parent="menu_ojt_management" action="action_ojt_mentor_evaluation" sequence="70"/>
+</odoo>

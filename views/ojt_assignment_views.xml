@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View for OJT Assignment -->
+    <record id="view_ojt_assignment_list" model="ir.ui.view">
+        <field name="name">ojt.assignment.list</field>
+        <field name="model">ojt.assignment</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="batch_id"/>
+                <field name="type"/>
+                <field name="deadline"/>
+                <field name="state"/>
+                <field name="submit_count"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View for OJT Assignment -->
+    <record id="view_ojt_assignment_form" model="ir.ui.view">
+        <field name="name">ojt.assignment.form</field>
+        <field name="model">ojt.assignment</field>
+        <field name="arch" type="xml">
+            <form string="OJT Assignment">
+                <!-- <header>
+                    <button name="action_view_submissions" type="object" string="Submissions" class="oe_highlight"/>
+                    <field name="state" widget="statusbar"/>
+                </header> -->
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" required="1"/>
+                            <field name="batch_id" required="1"/>
+                            <field name="event_link_id"/>
+                            <field name="type"/>
+                        </group>
+                        <group>
+                            <field name="deadline"/>
+                            <field name="max_score"/>
+                            <field name="weight"/>
+                            <field name="state"/>
+                        </group>
+                    </group>
+                    <field name="description"/>
+                    <group>
+                        <field name="attachment_required"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for OJT Assignment -->
+    <!-- <record id="action_ojt_assignment" model="ir.actions.act_window">
+        <field name="name">OJT Assignments</field>
+        <field name="res_model">ojt.assignment</field>
+        <field name="view_mode">list,form</field>
+    </record> -->
+</odoo>

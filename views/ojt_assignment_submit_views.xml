@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+    <!-- List View Assignment Submissions -->
+    <record id="view_ojt_assignment_submit_list" model="ir.ui.view">
+      <field name="name">ojt.assignment.submit.list</field>
+      <field name="model">ojt.assignment.submit</field>
+      <field name="arch" type="xml">
+        <list string="Assignment Submissions">
+          <field name="display_name" string="Submission"/>
+          <field name="assignment_id" string="Assignment"/>
+          <field name="participant_id" string="Participant"/>
+          <field name="batch_id" string="Batch"/>
+          <field name="submitted_on" string="Submitted On"/>
+          <field name="state" string="Status"/>
+          <field name="score" string="Score"/>
+          <field name="reviewer_id" string="Reviewer"/>
+          <field name="late" string="Late"/>
+        </list>
+      </field>
+    </record>
+
+    <!-- Form View Assignment Submissions -->
+    <record id="view_ojt_assignment_submit_form" model="ir.ui.view">
+      <field name="name">ojt.assignment.submit.form</field>
+      <field name="model">ojt.assignment.submit</field>
+      <field name="arch" type="xml">
+        <form string="Assignment Submission">
+          <sheet>
+            <group>
+              <group string="Submission Info">
+                <field name="assignment_id"/>
+                <field name="participant_id"/>
+                <field name="batch_id"/>
+                <field name="submitted_on"/>
+                <field name="state"/>
+                <field name="late"/>
+              </group>
+              <group string="Submission Content">
+                <field name="url_link"/>
+                <field name="participant_notes" nolabel="1"/>
+                <field name="attachment_ids"/>
+              </group>
+            </group>
+            <group string="Grading">
+              <field name="score"/>
+              <field name="reviewer_id"/>
+              <field name="feedback_summary"/>
+              <field name="reviewed_on"/>
+              <field name="feedback" nolabel="1"/>
+            </group>
+          </sheet>
+        </form>
+      </field>
+    </record>
+  </data>
+</odoo>

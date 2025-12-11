@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+
+    <!-- QR Attendance Success Template - DIKOREKSI -->
+    <template id="qr_attendance_success" name="QR Attendance Success">
+      <t t-call="website.layout">
+        <div class="container mt-5">
+          <div class="row justify-content-center">
+            <div class="col-md-6">
+              <div class="card shadow-sm border-success">
+                <div class="card-header bg-success text-white text-center">
+                  <h4 class="mb-0">
+                    <i class="fa fa-check-circle me-2"></i>Absensi Berhasil
+                  </h4>
+                </div>
+                <div class="card-body text-center">
+                  <!-- Event Information -->
+                  <h5 class="text-success" t-esc="event.title or event.event_id.name"/>
+                  <p class="text-muted mb-3">
+                    <i class="fa fa-calendar me-2"></i>
+                    <span t-esc="event.date_begin"/>
+                    <t t-if="event.date_end">
+                      <br/>
+                      <i class="fa fa-clock-o me-2"></i>
+                      Sampai: <span t-esc="event.date_end"/>
+                    </t>
+                  </p>
+                  
+                  <!-- Participant Information -->
+                  <div class="mb-3 p-3 bg-light rounded">
+                    <small class="text-muted">
+                      <i class="fa fa-user me-2"></i>
+                      Peserta: <strong t-esc="participant.name"/>
+                    </small>
+                  </div>
+                  
+                  <!-- Success Message -->
+                  <div class="alert alert-success" role="alert">
+                    <h6 class="alert-heading">
+                      <t t-if="action_taken == 'check_in'">
+                        <i class="fa fa-sign-in me-2"></i>Check-in Berhasil
+                      </t>
+                      <t t-elif="action_taken == 'check_out'">
+                        <i class="fa fa-sign-out me-2"></i>Check-out Berhasil
+                      </t>
+                      <t t-else="">
+                        <i class="fa fa-info-circle me-2"></i>Informasi
+                      </t>
+                    </h6>
+                    <p class="mb-0" t-esc="message"/>
+                  </div>
+                  
+                  <!-- Attendance Details -->
+                  <t t-if="attendance">
+                    <div class="row text-center mt-3">
+                      <t t-if="attendance.check_in">
+                        <div class="col-6">
+                          <small class="text-muted">Check-in</small><br/>
+                          <strong t-esc="attendance.check_in"/>
+                        </div>
+                      </t>
+                      <t t-if="attendance.check_out">
+                        <div class="col-6">
+                          <small class="text-muted">Check-out</small><br/>
+                          <strong t-esc="attendance.check_out"/>
+                        </div>
+                      </t>
+                    </div>
+                    <t t-if="attendance.duration_minutes > 0">
+                      <div class="mt-2">
+                        <small class="text-muted">
+                          <i class="fa fa-clock-o me-1"></i>
+                          Durasi: <span t-esc="'%.1f' % attendance.duration_minutes"/> menit
+                        </small>
+                      </div>
+                    </t>
+                  </t>
+                  
+                  <!-- Action Buttons -->
+                  <div class="mt-4">
+                    <a href="/my/ojt" class="btn btn-primary me-2">
+                      <i class="fa fa-home me-1"></i>Dashboard
+                    </a>
+                    <a href="/my/ojt/attendance" class="btn btn-outline-primary">
+                      <i class="fa fa-calendar me-1"></i>Lihat Kehadiran
+                    </a>
+                  </div>
+                  
+                  <!-- Additional Info for Check-in -->
+                  <t t-if="action_taken == 'check_in'">
+                    <div class="alert alert-info mt-3">
+                      <small>
+                        <i class="fa fa-info-circle me-1"></i>
+                        Jangan lupa melakukan <strong>check-out</strong> setelah event selesai!
+                      </small>
+                    </div>
+                  </t>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </t>
+    </template>
+
+    <!-- QR Attendance Error Template - DIKOREKSI -->
+    <template id="qr_attendance_error" name="QR Attendance Error">
+      <t t-call="website.layout">
+        <div class="container mt-5">
+          <div class="row justify-content-center">
+            <div class="col-md-6">
+              <div class="card shadow-sm border-danger">
+                <div class="card-header bg-danger text-white text-center">
+                  <h4 class="mb-0">
+                    <i class="fa fa-exclamation-triangle me-2"></i>Gagal Absensi
+                  </h4>
+                </div>
+                <div class="card-body text-center">
+                  <!-- Error Icon -->
+                  <div class="mb-3">
+                    <i class="fa fa-times-circle fa-3x text-danger"></i>
+                  </div>
+                  
+                  <!-- Error Message -->
+                  <h5 class="text-danger mb-3" t-esc="error"/>
+                  
+                  <!-- Possible Solutions -->
+                  <div class="alert alert-warning">
+                    <h6 class="alert-heading">
+                      <i class="fa fa-lightbulb-o me-2"></i>Solusi yang bisa dicoba:
+                    </h6>
+                    <ul class="list-unstyled small text-start mb-0">
+                      <li><i class="fa fa-check me-2 text-success"></i>Pastikan QR code masih valid</li>
+                      <li><i class="fa fa-check me-2 text-success"></i>Cek waktu event sudah sesuai</li>
+                      <li><i class="fa fa-check me-2 text-success"></i>Pastikan Anda terdaftar di batch ini</li>
+                      <li><i class="fa fa-check me-2 text-success"></i>Hubungi admin jika masalah berlanjut</li>
+                    </ul>
+                  </div>
+                  
+                  <!-- Action Buttons -->
+                  <div class="mt-4">
+                    <a href="/my/ojt" class="btn btn-primary me-2">
+                      <i class="fa fa-home me-1"></i>Kembali ke Dashboard
+                    </a>
+                    <a href="/my/ojt/attendance" class="btn btn-outline-primary">
+                      <i class="fa fa-calendar me-1"></i>Ke Halaman Kehadiran
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </t>
+    </template>
+
+  </data>
+</odoo>

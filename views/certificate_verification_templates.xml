@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+    <!-- Template untuk verifikasi sukses -->
+    <template id="certificate_verification_success" name="Certificate Verification Success">
+      <t t-call="website.layout">
+        <div class="container mt-5">
+          <div class="row justify-content-center">
+            <div class="col-md-8">
+              <div class="card shadow-lg">
+                <div class="card-header bg-success text-white text-center">
+                  <h2 class="mb-0">
+                    <i class="fa fa-check-circle me-2"></i>
+                    Sertifikat Valid
+                  </h2>
+                </div>
+                <div class="card-body">
+                  <div class="text-center mb-4">
+                    <div class="badge bg-success fs-6 mb-3">
+                      TERVERIFIKASI
+                    </div>
+                    <h3 class="text-success">Sertifikat OJT Valid</h3>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="card mb-3">
+                        <div class="card-header bg-primary text-white">
+                          <h5 class="mb-0">Informasi Peserta</h5>
+                        </div>
+                        <div class="card-body">
+                          <p><strong>Nama:</strong> <span t-esc="participant.name"/></p>
+                          <p><strong>Batch:</strong> <span t-esc="batch.name"/></p>
+                          <p><strong>Tanggal Terbit:</strong> <span t-esc="certificate.issued_on"/></p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                      <div class="card mb-3">
+                        <div class="card-header bg-info text-white">
+                          <h5 class="mb-0">Detail Sertifikat</h5>
+                        </div>
+                        <div class="card-body">
+                          <p><strong>Nomor Sertifikat:</strong> <span t-esc="certificate.serial"/></p>
+                          <p><strong>Nilai Akhir:</strong> <span t-esc="certificate.final_score"/></p>
+                          <p><strong>Kehadiran:</strong> <span t-esc="certificate.attendance_rate"/>%</p>
+                          <p><strong>Grade:</strong> <span class="badge bg-warning fs-6" t-esc="certificate.grade"/></p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- QR Code Section -->
+                  <div class="text-center mt-4">
+                    <h5>Scan QR Code untuk Verifikasi</h5>
+                    <div class="mb-3">
+                      <img t-if="certificate.qr_code" t-att-src="'data:image/png;base64,' + certificate.qr_code" 
+                           style="max-width: 200px;" class="img-fluid border rounded"/>
+                    </div>
+                    <p class="text-muted small">
+                      Scan QR code di atas untuk verifikasi cepat, atau gunakan link:<br/>
+                      <a t-att-href="verification_url" t-esc="verification_url"/>
+                    </p>
+                  </div>
+
+                  <div class="text-center mt-4">
+                    <a t-att-href="'/ojt/certificate/public-download/' + certificate.serial" 
+                       class="btn btn-primary btn-lg me-3">
+                      <i class="fa fa-download me-2"></i>Download Sertifikat
+                    </a>
+                    <a href="/" class="btn btn-secondary btn-lg">
+                      <i class="fa fa-home me-2"></i>Kembali ke Beranda
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </t>
+    </template>
+
+    <!-- Template untuk verifikasi error -->
+    <template id="certificate_verification_error" name="Certificate Verification Error">
+      <t t-call="website.layout">
+        <div class="container mt-5">
+          <div class="row justify-content-center">
+            <div class="col-md-6">
+              <div class="card shadow-lg">
+                <div class="card-header bg-danger text-white text-center">
+                  <h2 class="mb-0">
+                    <i class="fa fa-exclamation-triangle me-2"></i>
+                    Sertifikat Tidak Ditemukan
+                  </h2>
+                </div>
+                <div class="card-body text-center">
+                  <div class="mb-4">
+                    <i class="fa fa-times-circle text-danger" style="font-size: 80px;"></i>
+                  </div>
+                  <h4 class="text-danger mb-4" t-esc="error"/>
+                  
+                  <div class="alert alert-warning">
+                    <h5>Kemungkinan Penyebab:</h5>
+                    <ul class="text-start">
+                      <li>Nomor sertifikat salah</li>
+                      <li>Sertifikat telah dicabut</li>
+                      <li>Sertifikat belum diterbitkan</li>
+                      <li>Terjadi kesalahan sistem</li>
+                    </ul>
+                  </div>
+
+                  <div class="mt-4">
+                    <a href="/ojt/certificate/verify" class="btn btn-primary me-2">
+                      <i class="fa fa-search me-2"></i>Coba Lagi
+                    </a>
+                    <a href="/" class="btn btn-secondary">
+                      <i class="fa fa-home me-2"></i>Kembali ke Beranda
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </t>
+    </template>
+  </data>
+</odoo>

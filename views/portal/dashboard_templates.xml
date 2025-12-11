@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+    
+    <!-- OJT Portal Dashboard - REVISI FULL -->
+    <template id="portal_my_ojt_dashboard" name="OJT Portal Dashboard">
+      <t t-call="website.layout">
+        <div class="container mt-4">
+          
+          <!-- Header -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h1 class="fw-bold">Dashboard OJT</h1>
+                  <p class="text-muted">Selamat datang, <span t-esc="participant.name"/>!</p>
+                </div>
+                <div class="text-end">
+                  <div class="badge bg-primary fs-6">
+                    <span t-esc="participant.batch_id.name"/>
+                  </div>
+                  <div class="text-muted small">
+                    Status: <span t-esc="participant.state"/>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-header">
+                  <h5 class="mb-0">Progress OJT</h5>
+                </div>
+                <div class="card-body">
+                  <div class="progress mb-3" style="height: 25px;">
+                    <div class="progress-bar bg-success" role="progressbar" 
+                         t-attf-style="width: {{ojt_progress}}%;"
+                         t-attf-aria-valuenow="{{ojt_progress}}">
+                      <span t-esc="'%.1f' % ojt_progress"/>% Selesai
+                    </div>
+                  </div>
+                  <div class="row text-center">
+                    <div class="col-md-4">
+                      <small class="text-muted">Kehadiran: <span t-esc="'%.1f' % attendance_progress"/>%</small>
+                    </div>
+                    <div class="col-md-4">
+                      <small class="text-muted">Tugas: <span t-esc="'%.1f' % assignment_progress"/>%</small>
+                    </div>
+                    <div class="col-md-4">
+                      <small class="text-muted">Nilai: <span t-esc="'%.1f' % participant.score_final"/></small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+              <div class="card text-white bg-success">
+                <div class="card-body text-center">
+                  <h3><span t-esc="'%.1f' % participant.attendance_rate"/>%</h3>
+                  <p class="mb-0">Kehadiran</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="card text-white bg-info">
+                <div class="card-body text-center">
+                  <h3><span t-esc="'%.1f' % participant.score_final"/></h3>
+                  <p class="mb-0">Nilai Akhir</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="card text-white bg-warning">
+                <div class="card-body text-center">
+                  <h3><span t-esc="len(assignment_data)"/></h3>
+                  <p class="mb-0">Total Tugas</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3 mb-3">
+              <div class="card text-white bg-primary">
+                <div class="card-body text-center">
+                  <h3><span t-esc="len(upcoming_events)"/></h3>
+                  <p class="mb-0">Event Mendatang</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Navigation Menu -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <div class="card">
+                <div class="card-body">
+                  <div class="row text-center">
+                    <div class="col-md-3 mb-2">
+                      <a href="/my/ojt/assignments" class="btn btn-primary btn-lg w-100">
+                        <i class="fa fa-tasks me-2"></i>Tugas
+                      </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                      <a href="/my/ojt/attendance" class="btn btn-success btn-lg w-100">
+                        <i class="fa fa-calendar-check-o me-2"></i>Agenda dan Kehadiran
+                      </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                      <a href="/my/ojt/certificates" class="btn btn-warning btn-lg w-100">
+                        <i class="fa fa-certificate me-2"></i>Sertifikat
+                      </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                      <a href="/" class="btn btn-secondary btn-lg w-100">
+                        <i class="fa fa-home me-2"></i>Beranda
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Overview -->
+          <div class="row">
+            <!-- Upcoming Events - HANYA INFORMASI, TANPA TOMBOL AKSI -->
+            <div class="col-md-6">
+              <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                  <h5 class="mb-0">
+                    <i class="fa fa-calendar me-2"></i>Event Mendatang
+                    <small class="float-end">(Mulai &gt; 10 menit dari sekarang)</small>
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <t t-if="not upcoming_events">
+                    <div class="text-center py-4">
+                      <i class="fa fa-calendar-times-o fa-2x text-muted mb-3"></i>
+                      <p class="text-muted mb-0">Tidak ada event mendatang</p>
+                    </div>
+                  </t>
+                  <t t-else="">
+                    <div class="list-group list-group-flush">
+                      <t t-foreach="upcoming_events" t-as="event">
+                        <div class="list-group-item px-0 border-bottom">
+                          <!-- Header Event -->
+                          <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="fw-bold mb-0 text-primary" t-esc="event.title or event.event_id.name"/>
+                            <div>
+                              <t t-if="event.is_mandatory">
+                                <span class="badge bg-danger">Wajib</span>
+                              </t>
+                              <t t-else="">
+                                <span class="badge bg-secondary">Opsional</span>
+                              </t>
+                            </div>
+                          </div>
+                          
+                          <!-- Informasi Waktu -->
+                          <div class="mb-2">
+                            <small class="text-muted">
+                              <i class="fa fa-clock me-1"></i>
+                              <strong>Mulai:</strong> <span t-esc="event.date_begin"/>
+                            </small>
+                            <br/>
+                            <small class="text-muted">
+                              <i class="fa fa-clock-o me-1"></i>
+                              <strong>Selesai:</strong> <span t-esc="event.date_end"/>
+                            </small>
+                          </div>
+                          
+                          <!-- Informasi Instruktur -->
+                          <t t-if="event.instructor_id">
+                            <div class="mb-2">
+                              <small class="text-muted">
+                                <i class="fa fa-user me-1"></i>
+                                <strong>Instruktur:</strong> <span t-esc="event.instructor_id.name"/>
+                              </small>
+                            </div>
+                          </t>
+                          
+                          <!-- HANYA TAMPILKAN LINK KE MEETING (jika ada) TANPA TOMBOL AKSI LAIN -->
+                          <t t-if="event.online_meeting_url">
+                            <div class="mb-2">
+                              <small class="text-muted">
+                                <i class="fa fa-video-camera me-1"></i>
+                                <strong>Meeting:</strong> 
+                                <a t-att-href="event.online_meeting_url" target="_blank" class="text-primary">
+                                  <span t-esc="event.online_meeting_url"/>
+                                </a>
+                              </small>
+                            </div>
+                          </t>
+                          
+                          <!-- INFORMASI: Tombol aksi akan tersedia di halaman kehadiran 10 menit sebelum event -->
+                          <div class="alert alert-warning py-2 mt-2">
+                            <small>
+                              <i class="fa fa-info-circle me-1"></i>
+                              <strong>Info:</strong> Tombol absensi akan tersedia di halaman Kehadiran 
+                              <strong>10 menit sebelum event dimulai</strong>
+                            </small>
+                          </div>
+                          
+                          <!-- Catatan Tambahan -->
+                          <t t-if="event.notes">
+                            <div class="mt-2 p-2 bg-light rounded">
+                              <small class="text-muted">
+                                <i class="fa fa-info-circle me-1"></i>
+                                <strong>Catatan:</strong> <span t-esc="event.notes"/>
+                              </small>
+                            </div>
+                          </t>
+                        </div>
+                      </t>
+                    </div>
+                  </t>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Assignments -->
+            <div class="col-md-6">
+              <div class="card">
+                <div class="card-header bg-success text-white">
+                  <h5 class="mb-0">
+                    <i class="fa fa-tasks me-2"></i>Tugas Terbaru
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <t t-if="not assignment_data">
+                    <div class="text-center py-4">
+                      <i class="fa fa-tasks fa-2x text-muted mb-3"></i>
+                      <p class="text-muted mb-0">Tidak ada tugas</p>
+                    </div>
+                  </t>
+                  <t t-else="">
+                    <div class="list-group list-group-flush">
+                      <t t-foreach="assignment_data" t-as="data">
+                        <div class="list-group-item px-0 border-bottom">
+                          <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h6 class="fw-bold mb-0" t-esc="data['assignment'].name"/>
+                            <div>
+                              <t t-if="data['assignment'].type == 'quiz'">
+                                <span class="badge bg-info">Kuis</span>
+                              </t>
+                              <t t-elif="data['assignment'].type == 'presentation'">
+                                <span class="badge bg-warning">Presentasi</span>
+                              </t>
+                              <t t-else="">
+                                <span class="badge bg-primary">Tugas</span>
+                              </t>
+                              <t t-if="data['assignment'].deadline and data['assignment'].deadline &lt; current_time and not data['has_submitted']">
+                                <span class="badge bg-danger ms-1">Terlambat</span>
+                              </t>
+                            </div>
+                          </div>
+                          
+                          <div class="mb-2">
+                            <small class="text-muted">
+                              <i class="fa fa-clock me-1"></i>
+                              <strong>Deadline:</strong> 
+                              <span t-esc="data['assignment'].deadline"/>
+                            </small>
+                            <br/>
+                            <small class="text-muted">
+                              <i class="fa fa-star me-1"></i>
+                              <strong>Max Score:</strong> 
+                              <span t-esc="data['assignment'].max_score"/>
+                            </small>
+                          </div>
+                          
+                          <div class="mb-2">
+                            <t t-if="data['has_submitted']">
+                              <span class="badge bg-success">
+                                <i class="fa fa-check me-1"></i>Telah dikumpulkan
+                              </span>
+                              <t t-if="data.get('is_scored', False)">
+                                <span class="badge bg-info ms-1">
+                                  Nilai: <span t-esc="data.get('score', 0)"/>
+                                </span>
+                              </t>
+                              <t t-else="">
+                                <span class="badge bg-warning ms-1">Menunggu penilaian</span>
+                              </t>
+                            </t>
+                            <t t-else="">
+                              <span class="badge bg-secondary">Belum dikumpulkan</span>
+                            </t>
+                          </div>
+                          
+                          <!-- FEEDBACK SECTION -->
+                          <t t-if="data['has_submitted'] and data.get('submission')">
+                            <div class="mt-2 p-2 bg-light rounded">
+                              <t t-if="data['submission'].feedback or data['submission'].feedback_summary">
+                                <small class="text-muted">
+                                  <t t-if="data['submission'].feedback">
+                                    <strong>Feedback:</strong><br/>
+                                    <span t-esc="data['submission'].feedback"/>
+                                    <br/>
+                                  </t>
+                                  <t t-if="data['submission'].feedback_summary">
+                                    <strong>Ringkasan:</strong> 
+                                    <span t-esc="data['submission'].feedback_summary"/>
+                                    <br/>
+                                  </t>
+                                  <t t-if="data['submission'].reviewed_on">
+                                    <strong>Ditinjau:</strong> 
+                                    <span t-esc="data['submission'].reviewed_on"/>
+                                  </t>
+                                </small>
+                              </t>
+                              <t t-else="">
+                                <small class="text-muted">
+                                  <i>Belum ada feedback dari reviewer</i>
+                                </small>
+                              </t>
+                            </div>
+                          </t>
+                          
+                          <div class="mt-2">
+                            <t t-if="data['has_submitted']">
+                              <a t-attf-href="/my/ojt/assignment/submit/{{ data['assignment'].id }}" 
+                                 class="btn btn-outline-primary btn-sm">
+                                <i class="fa fa-eye me-1"></i>Lihat Submission
+                              </a>
+                            </t>
+                            <t t-else="">
+                              <a t-attf-href="/my/ojt/assignment/submit/{{ data['assignment'].id }}" 
+                                 class="btn btn-primary btn-sm">
+                                <i class="fa fa-upload me-1"></i>Kerjakan Tugas
+                              </a>
+                            </t>
+                          </div>
+                        </div>
+                      </t>
+                    </div>
+                  </t>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </t>
+    </template>
+
+  </data>
+</odoo>

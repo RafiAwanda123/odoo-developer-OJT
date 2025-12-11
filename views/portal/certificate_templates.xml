@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+
+    <!-- OJT Certificates Page - FIXED -->
+    <template id="portal_my_ojt_certificates" name="OJT Certificates Page">
+      <t t-call="website.layout">
+        <div class="container mt-4">
+          <div class="row">
+            <div class="col-12">
+              
+              <!-- Header -->
+              <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="fw-bold">Sertifikat OJT</h1>
+                <a href="/my/ojt" class="btn btn-secondary">Kembali ke Dashboard</a>
+              </div>
+
+              <div class="card">
+                <div class="card-header bg-primary text-white">
+                  <h5 class="mb-0">Daftar Sertifikat</h5>
+                </div>
+                <div class="card-body">
+                  <t t-if="certificates">
+                    <div class="row">
+                      <t t-foreach="certificates" t-as="certificate">
+                        <div class="col-md-6 mb-4">
+                          <div class="card border-success">
+                            <div class="card-header bg-success text-white">
+                              <h6 class="mb-0" t-esc="certificate.name"/>
+                            </div>
+                            <div class="card-body">
+                              <p>
+                                <strong>Batch:</strong> <span t-esc="certificate.batch_id.name"/><br/>
+                                <strong>Issued:</strong> <span t-esc="certificate.issued_on"/><br/>
+                                <strong>Grade:</strong> <span t-esc="certificate.grade"/><br/>
+                                <strong>Score:</strong> <span t-esc="certificate.final_score"/><br/>
+                                <strong>Attendance:</strong> <span t-esc="certificate.attendance_rate"/>%
+                              </p>
+                              <div class="d-flex justify-content-between">
+                                <small class="text-muted">
+                                  Serial: <span t-esc="certificate.serial"/>
+                                </small>
+                                <!-- PERBAIKAN: Gunakan str() -->
+                                <a t-att-href="'/ojt/certificate/download/' + str(certificate.id)" 
+                                   class="btn btn-sm btn-outline-primary">
+                                  Download
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </t>
+                    </div>
+                  </t>
+                  <t t-else="">
+                    <div class="text-center py-5">
+                      <h4 class="text-muted">Belum ada sertifikat</h4>
+                      <p class="text-muted">Selesaikan program OJT untuk mendapatkan sertifikat</p>
+                    </div>
+                  </t>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </t>
+    </template>
+
+  </data>
+</odoo>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <data>
+
+    <!-- Portal Registration Form -->
+    <template id="ojt_registration_form" name="OJT Registration Form" inherit_id="website.layout">
+      <xpath expr="//main" position="inside">
+        <section id="ojt-registration" class="container my-5">
+          <h2 class="mb-4 text-center fw-bold">Daftar Program OJT</h2>
+
+          <!-- Form tampil jika belum submit -->
+          <t t-if="not status or (status != 'success' and status != 'error')">
+            <form action="/ojt/register/submit" method="post" class="p-4 border rounded bg-white shadow-sm">
+              
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Nama Lengkap</label>
+                  <input type="text" name="name" class="form-control" placeholder="Nama lengkap"/>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Email</label>
+                  <input type="email" name="email" class="form-control" placeholder="Alamat email aktif"/>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Nomor Telepon</label>
+                  <input type="text" name="phone" class="form-control" placeholder="Nomor telepon aktif"/>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Pilih Batch (Rekrutmen Aktif)</label>
+                  <select name="batch_id" class="form-select">
+                    <option value="">-- Pilih Batch --</option>
+                    <t t-foreach="batches" t-as="b">
+                      <option t-att-value="b.id"><t t-esc="b.name"/></option>
+                    </t>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Link CV</label>
+                  <input type="url" name="cv_link" class="form-control" placeholder="Masukkan link CV (Google Drive, Dropbox, dll)"/>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Link Portfolio</label>
+                  <input type="url" name="portfolio_url" class="form-control" placeholder="Masukkan link portfolio / website"/>
+                </div>
+              </div>
+
+              <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary px-5 py-2 fw-semibold">Daftar Sekarang</button>
+              </div>
+            </form>
+          </t>
+
+          <!-- Sukses -->
+          <t t-if="status == 'success'">
+            <section class="container my-5 text-center">
+              <h2 class="text-success fw-bold">Pendaftaran Berhasil!</h2>
+              <p>Terima kasih telah mendaftar di program OJT kami. Tim akan segera menghubungi Anda melalui email atau telepon.</p>
+              <a href="/" class="btn btn-outline-secondary mt-3">Kembali ke Beranda</a>
+            </section>
+          </t>
+
+          <!-- Error -->
+          <t t-if="status == 'error'">
+            <section class="container my-5 text-center">
+              <h2 class="text-danger fw-bold">Gagal Mendaftar</h2>
+              <p><t t-esc="error"/></p>
+              <a href="/ojt/register" class="btn btn-primary mt-3">Coba Lagi</a>
+            </section>
+          </t>
+
+        </section>
+      </xpath>
+    </template>
+
+  </data>
+</odoo>
